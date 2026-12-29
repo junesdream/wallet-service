@@ -1,43 +1,52 @@
-# Wallet Service
+# 💳 Wallet Service
 
-A small full-stack demo: register, log in, deposit and withdraw play money, and see the history.
-No real payments.
+*A small full-stack wallet demo with play money*
 
-- **Demo:** https://wallet-service-rosy.vercel.app ("Start demo" creates a throwaway account; the first request can take a minute or two because the free server sleeps)
-- **Backend:** Java 21, Spring Boot 3.4, Spring Security, JWT, Spring Data JPA, H2
-- **Frontend:** React 19, TypeScript, Vite, Axios
-- **CI:** GitHub Actions runs the backend tests and the frontend build
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F?logo=springboot&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT-6DB33F?logo=springsecurity&logoColor=white)
+![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
 
-## How it works
+Register, log in, deposit and withdraw play money, and see your history. No real payments.
 
-1. `POST /api/auth/register` stores the user with a BCrypt password hash and creates a wallet with 1000 EUR play money.
-2. Register and login return a JWT that is valid for two hours. The frontend sends it in the `Authorization` header.
-3. The backend takes the user from the token and only loads wallets that belong to this user. Any other wallet returns 404.
-4. Balance and history entry are saved in one database transaction. A version column stops two parallel withdrawals from using the same balance.
+**[Live demo](https://wallet-service-rosy.vercel.app)** · **[Code](https://github.com/junesdream/wallet-service)** · **[Backend](https://junesdream-wallet-api.onrender.com/api/health)** (health check)
 
-| Method | Path | Login needed |
+Click **Start demo** to get a throwaway account. The first request can take a minute or two because the free server sleeps when unused.
+
+> Accounts and balances are kept in memory only and are gone after a restart.
+
+## What it does
+
+| Feature | What it does |
+|---|---|
+| Accounts | Register and log in; passwords are stored as BCrypt hashes, a login lasts two hours |
+| Own wallet | Every new account starts with 1000 EUR play money and can only see its own wallet |
+| Deposit and withdraw | Rejects invalid amounts and withdrawals above the balance |
+| History | Lists all deposits and withdrawals, newest first |
+
+## Tech stack
+
+| Part | Technology | Runs on |
 |---|---|---|
-| POST | `/api/auth/register` | no |
-| POST | `/api/auth/login` | no |
-| GET | `/api/health` | no |
-| GET | `/api/wallets` | yes |
-| GET | `/api/wallets/{id}/history` | yes |
-| PUT | `/api/wallets/{id}/deposit?amount=50.50` | yes |
-| PUT | `/api/wallets/{id}/withdraw?amount=20` | yes |
+| Backend | Java 21, Spring Boot 3.4, Spring Security, JWT, Spring Data JPA, H2 (in memory) | Render: https://junesdream-wallet-api.onrender.com |
+| Frontend | React 19, TypeScript, Vite, Axios | Vercel: https://wallet-service-rosy.vercel.app |
+| CI | Backend tests and frontend build | GitHub Actions |
 
-## Run it locally
+## Quick start
 
 You need Java 21, Maven and Node.js 20.19 or newer.
 
 ```bash
-# Backend on http://localhost:8080
+# Terminal 1: backend on http://localhost:8080
 cd wallet-backend
 export JWT_SECRET=$(openssl rand -base64 32)
 mvn spring-boot:run
 ```
 
 ```bash
-# Frontend on http://localhost:5173
+# Terminal 2: frontend on http://localhost:5173
 cd wallet-frontend
 npm ci
 npm run dev
@@ -47,20 +56,24 @@ Tests: `cd wallet-backend && mvn test`
 
 ## Configuration
 
-| Variable | Where | Meaning |
-|---|---|---|
-| `JWT_SECRET` | backend | Signing key, at least 32 characters. Required, the app does not start without it. |
-| `CORS_ORIGINS` | backend | Allowed frontend addresses, comma-separated. Default: `http://localhost:5173` |
-| `VITE_API_URL` | frontend | Public backend address, set in `wallet-frontend/.env.production` |
-
-`render.yaml` describes the backend for Render. Render generates `JWT_SECRET` itself, so the key is never in this repository.
+| Variable | Meaning |
+|---|---|
+| `JWT_SECRET` | Signing key for the backend, at least 32 characters. Required, not stored in this repository. |
+| `CORS_ORIGINS` | Allowed frontend addresses, comma-separated. Default: `http://localhost:5173` |
+| `VITE_API_URL` | Backend address for the frontend, set in `wallet-frontend/.env.production`. Locally: `http://localhost:8080` |
 
 ## Known limits
 
-- H2 runs in memory: accounts and balances are gone after a restart.
 - There is no rate limit on login and registration.
 - Tokens cannot be revoked before they expire.
 
-## License
+## Docs
 
-MIT, see [LICENSE](LICENSE).
+| File | Content |
+|---|---|
+| [wallet-tests.http](wallet-backend/wallet-tests.http) | Example API requests, can be run in IntelliJ |
+| [render.yaml](render.yaml) | Backend setup on Render, generates the JWT key there |
+| [ci-pipeline.yml](.github/workflows/ci-pipeline.yml) | Tests and build on GitHub Actions |
+| [LICENSE](LICENSE) | MIT |
+
+**RainbowDev** ([@junesdream](https://github.com/junesdream)) – AI Engineering • Software & Full-Stack Development • Electronic Music
