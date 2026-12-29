@@ -12,6 +12,8 @@ wallet-backend/.mvn/
 wallet-frontend/node_modules/
 wallet-frontend/dist/
 wallet-frontend/.env*
+# Holds only the public backend address
+!wallet-frontend/.env.production
 wallet-frontend/npm-debug.log*
 
 # --- IDE (IntelliJ / OS) ---

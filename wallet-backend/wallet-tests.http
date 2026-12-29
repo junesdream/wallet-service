@@ -1,23 +1,26 @@
-### 1. Ein Wallet für June erstellen
-POST http://localhost:8080/api/wallets?owner=June&balance=500.00
+### 1. Registrieren (neues Wallet mit 1000 EUR Spielgeld)
+# @name register
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
 
-### 2. Alle Wallets anzeigen (Check)
+{"username": "june", "password": "{{$random.alphanumeric(12)}}"}
+
+> {% client.global.set("token", response.body.token); %}
+
+### 2. Eigenes Wallet anzeigen
 GET http://localhost:8080/api/wallets
+Authorization: Bearer {{token}}
+
+> {% client.global.set("id", response.body[0].id); %}
 
 ### 3. 150.50 Euro einzahlen
-PUT http://localhost:8080/api/wallets/1/deposit?amount=150.50
+PUT http://localhost:8080/api/wallets/{{id}}/deposit?amount=150.50
+Authorization: Bearer {{token}}
 
-### 4. 100 Euro abheben (Sollte klappen)
-PUT http://localhost:8080/api/wallets/1/withdraw?amount=100
+### 4. 5000 Euro abheben (soll 400 geben)
+PUT http://localhost:8080/api/wallets/{{id}}/withdraw?amount=5000
+Authorization: Bearer {{token}}
 
-### 5. 2000 Euro abheben (Sollte FEHLER geben!)
-PUT http://localhost:8080/api/wallets/1/withdraw?amount=2000
-
-### 6. Den Verlauf (History) von Wallet 1 abrufen
-GET http://localhost:8080/api/wallets/1/history
-
-### 7. Nochmal einzahlen, um die History zu füllen
-PUT http://localhost:8080/api/wallets/1/deposit?amount=200.00
-
-### 78 Erneut History checken (Sollte jetzt mehr Einträge haben)
-GET http://localhost:8080/api/wallets/1/history
+### 5. Verlauf
+GET http://localhost:8080/api/wallets/{{id}}/history
+Authorization: Bearer {{token}}

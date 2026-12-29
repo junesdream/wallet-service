@@ -69,3 +69,18 @@ body {
     margin-top: 10px;
     border-top: 1px solid #050;
 }
+
+* { box-sizing: border-box; }
+h1 { font-size: 1.5rem; margin-top: 0; }
+h2 { font-size: 1rem; margin-top: 30px; }
+label { font-size: 0.8rem; }
+button:disabled { opacity: 0.5; cursor: wait; }
+.actions { display: flex; gap: 20px; }
+.btn-wide { width: 100%; }
+.btn-link { background: none; border: none; color: #0f0; cursor: pointer; font: inherit; text-decoration: underline; }
+.user-row, .log-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.user-row { margin-bottom: 20px; font-size: 0.8rem; overflow-wrap: anywhere; }
+.log-row { padding: 10px 0; border-bottom: 1px solid #020; }
+.balance { font-size: clamp(1.5rem, 9vw, 3rem); font-weight: bold; margin: 10px 0; overflow-wrap: anywhere; }
+.hint { font-size: 0.8rem; color: #0b0; }
+.error { color: #f55; }

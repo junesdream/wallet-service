@@ -7,9 +7,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.security.Principal;
 import java.util.List;
 
-@CrossOrigin(origins = "*")
+// The Principal comes from the JWT, never from the request parameters.
 @RestController
 @RequestMapping("/api/wallets")
 @RequiredArgsConstructor
@@ -17,33 +18,23 @@ public class WalletController {
 
     private final WalletService walletService;
 
-    // GET http://localhost:8080/api/wallets
     @GetMapping
-    public List<Wallet> getAll() {
-        return walletService.getAllWallets();
+    public List<Wallet> getOwn(Principal user) {
+        return walletService.getWallets(user.getName());
     }
 
-    // GET http://localhost:8080/api/wallets/1/history
     @GetMapping("/{id}/history")
-    public List<Transaction> getHistory(@PathVariable Long id) {
-        return walletService.getHistory(id);
+    public List<Transaction> getHistory(@PathVariable Long id, Principal user) {
+        return walletService.getHistory(id, user.getName());
     }
 
-    // POST http://localhost:8080/api/wallets?owner=June&balance=100
-    @PostMapping
-    public Wallet create(@RequestParam String owner, @RequestParam BigDecimal balance) {
-        return walletService.createWallet(owner, balance);
-    }
-
-    // PUT http://localhost:8080/api/wallets/1/deposit?amount=50.50
     @PutMapping("/{id}/deposit")
-    public Wallet deposit(@PathVariable Long id, @RequestParam BigDecimal amount) {
-        return walletService.deposit(id, amount);
+    public Wallet deposit(@PathVariable Long id, @RequestParam BigDecimal amount, Principal user) {
+        return walletService.deposit(id, user.getName(), amount);
     }
 
-    // PUT http://localhost:8080/api/wallets/1/withdraw?amount=100
     @PutMapping("/{id}/withdraw")
-    public Wallet withdraw(@PathVariable Long id, @RequestParam BigDecimal amount) {
-        return walletService.withdraw(id, amount);
+    public Wallet withdraw(@PathVariable Long id, @RequestParam BigDecimal amount, Principal user) {
+        return walletService.withdraw(id, user.getName(), amount);
     }
 }

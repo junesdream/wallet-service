@@ -1,78 +1,66 @@
-# 📟 WALLET.CORE.v25 | Full-Stack Fintech Demo
+# Wallet Service
 
-A high-performance wallet system built with a **Spring Boot Backend** and a **React/Vite Frontend**. This project demonstrates modern software architecture, audit log implementation, and REST API design.
+A small full-stack demo: register, log in, deposit and withdraw play money, and see the history.
+No real payments.
 
----
+- **Demo:** https://wallet-service-rosy.vercel.app ("Start demo" creates a throwaway account; the first request can take a minute or two because the free server sleeps)
+- **Backend:** Java 21, Spring Boot 3.4, Spring Security, JWT, Spring Data JPA, H2
+- **Frontend:** React 19, TypeScript, Vite, Axios
+- **CI:** GitHub Actions runs the backend tests and the frontend build
 
-## 🛠️ Tech Stack
+## How it works
 
-### Backend (The Engine)
+1. `POST /api/auth/register` stores the user with a BCrypt password hash and creates a wallet with 1000 EUR play money.
+2. Register and login return a JWT that is valid for two hours. The frontend sends it in the `Authorization` header.
+3. The backend takes the user from the token and only loads wallets that belong to this user. Any other wallet returns 404.
+4. Balance and history entry are saved in one database transaction. A version column stops two parallel withdrawals from using the same balance.
 
-| Technology | Description |
-|---|---|
-| ☕ **Java 21** & **Spring Boot 3** | High-performance application framework |
-| 🗄️ **Spring Data JPA** | H2 In-Memory Database for fast persistence |
-| ✂️ **Lombok** | Clean, boilerplate-free code generation |
-| 🌐 **REST API** | Global exception handling & structured responses |
+| Method | Path | Login needed |
+|---|---|---|
+| POST | `/api/auth/register` | no |
+| POST | `/api/auth/login` | no |
+| GET | `/api/health` | no |
+| GET | `/api/wallets` | yes |
+| GET | `/api/wallets/{id}/history` | yes |
+| PUT | `/api/wallets/{id}/deposit?amount=50.50` | yes |
+| PUT | `/api/wallets/{id}/withdraw?amount=20` | yes |
 
-### Frontend (The Interface)
+## Run it locally
 
-| Technology | Description |
-|---|---|
-| ⚛️ **React 18** with **TypeScript** | Type-safe component-driven UI |
-| ⚡ **Vite** | Ultra-fast development build tool |
-| 📡 **Axios** | Promise-based HTTP API communication |
-| 🖤 **Matrix-Inspired CSS** | Custom professional dark mode design |
+You need Java 21, Maven and Node.js 20.19 or newer.
 
----
+```bash
+# Backend on http://localhost:8080
+cd wallet-backend
+export JWT_SECRET=$(openssl rand -base64 32)
+mvn spring-boot:run
+```
 
-## ✨ Features
+```bash
+# Frontend on http://localhost:5173
+cd wallet-frontend
+npm ci
+npm run dev
+```
 
-- **Real-time Balance:** Instant account balance updates on every transaction.
-- **Transaction History:** Full audit log of every movement (Deposit / Withdraw).
-- **Data Integrity:** Server-side balance validation — no negative balances allowed.
-- **Auto-Seeding:** Demo data loaded automatically on system startup.
+Tests: `cd wallet-backend && mvn test`
 
----
+## Configuration
 
-## 🚀 Installation & Setup
+| Variable | Where | Meaning |
+|---|---|---|
+| `JWT_SECRET` | backend | Signing key, at least 32 characters. Required, the app does not start without it. |
+| `CORS_ORIGINS` | backend | Allowed frontend addresses, comma-separated. Default: `http://localhost:5173` |
+| `VITE_API_URL` | frontend | Public backend address, set in `wallet-frontend/.env.production` |
 
-### 1. Start the Backend
+`render.yaml` describes the backend for Render. Render generates `JWT_SECRET` itself, so the key is never in this repository.
 
-1. Open the project in **IntelliJ IDEA**.
-2. Run the `WalletServiceApplication`.
-3. The API will be available at `http://localhost:8080`.
+## Known limits
 
-### 2. Start the Frontend
+- H2 runs in memory: accounts and balances are gone after a restart.
+- There is no rate limit on login and registration.
+- Tokens cannot be revoked before they expire.
 
-1. Navigate to the `wallet-frontend` directory:
-   ```bash
-   cd wallet-frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-4. Open `http://localhost:5173` in your browser.
+## License
 
----
-
-## 👥 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-idea`)
-3. Commit your changes (`git commit -m 'feat: add your idea'`)
-4. Push to the branch (`git push origin feature/your-idea`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+MIT, see [LICENSE](LICENSE).

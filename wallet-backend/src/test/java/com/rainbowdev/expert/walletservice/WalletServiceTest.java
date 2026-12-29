@@ -40,11 +40,11 @@ class WalletServiceTest {
     @Test
     void withdraw_ShouldDecreaseBalance_WhenFundsAreSufficient() {
         // GIVEN
-        when(walletRepository.findById(1L)).thenReturn(Optional.of(testWallet));
+        when(walletRepository.findByIdAndOwnerName(1L, "june")).thenReturn(Optional.of(testWallet));
         when(walletRepository.save(any(Wallet.class))).thenReturn(testWallet);
 
         // WHEN
-        Wallet result = walletService.withdraw(1L, new BigDecimal("100.00"));
+        Wallet result = walletService.withdraw(1L, "june", new BigDecimal("100.00"));
 
         // THEN
         assertEquals(new BigDecimal("400.00"), result.getBalance());
@@ -54,14 +54,14 @@ class WalletServiceTest {
     @Test
     void withdraw_ShouldThrowException_WhenFundsAreInsufficient() {
         // GIVEN
-        when(walletRepository.findById(1L)).thenReturn(Optional.of(testWallet));
+        when(walletRepository.findByIdAndOwnerName(1L, "june")).thenReturn(Optional.of(testWallet));
 
         // WHEN & THEN
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            walletService.withdraw(1L, new BigDecimal("1000.00"));
+            walletService.withdraw(1L, "june", new BigDecimal("1000.00"));
         });
 
-        assertTrue(exception.getMessage().contains("Nicht genug Guthaben"));
+        assertTrue(exception.getMessage().contains("Insufficient funds"));
         verify(walletRepository, never()).save(any());
     }
 }
